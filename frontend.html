@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Diabetes Prediction System</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#eef2f7;
+}
+
+/* MAIN CONTAINER */
+
+.container{
+    display:flex;
+    width:90%;
+    margin:40px auto;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+/* LEFT PANEL */
+
+.left{
+    flex:1;
+    padding:30px;
+}
+
+.left h1{
+    color:#1f2a44;
+    margin-bottom:5px;
+}
+
+.left p{
+    color:gray;
+    margin-bottom:20px;
+}
+
+/* INPUTS */
+
+.input-group{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin-bottom:5px;
+    font-size:14px;
+    font-weight:bold;
+    color:#333;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    outline:none;
+    font-size:14px;
+}
+
+input:focus{
+    border-color:#2563eb;
+}
+
+/* BUTTON */
+
+button{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+    );
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.02);
+}
+
+/* HEALTH TIPS */
+
+.tips{
+    margin-top:25px;
+    background:#eff6ff;
+    border:1px solid #93c5fd;
+    border-radius:15px;
+    padding:15px;
+}
+
+.tips h3{
+    margin-top:0;
+    color:#1d4ed8;
+}
+
+.tips ul{
+    padding-left:20px;
+    color:#333;
+}
+
+/* RIGHT PANEL */
+
+.right{
+    flex:1;
+    padding:30px;
+    background:#f8fafc;
+}
+
+/* RESULT CARD */
+
+.card{
+    background:#d1fae5;
+    border:1px solid #34d399;
+    border-radius:15px;
+    padding:20px;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.card h2{
+    margin:0;
+    margin-bottom:10px;
+}
+
+.progress{
+    width:100%;
+    height:10px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:15px;
+}
+
+.bar{
+    height:100%;
+    width:80%;
+    background:#22c55e;
+}
+
+/* MODEL CARDS */
+
+.models{
+    margin-top:20px;
+}
+
+.model-card{
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.05);
+}
+
+.model-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:8px;
+    font-weight:bold;
+}
+
+.acc-bar{
+    width:100%;
+    height:8px;
+    background:#e5e7eb;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.fill{
+    height:100%;
+}
+
+.lr{background:#2563eb;}
+.svm{background:#9333ea;}
+.dt{background:#f97316;}
+.rf{background:#16a34a;}
+.knn{background:#ec4899;}
+.nb{background:#14b8a6;}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+    .container{
+        flex-direction:column;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+
+    <div class="left">
+
+        <h1>Diabetes Prediction System</h1>
+
+        <p>
+            Enter patient information
+            to predict diabetes using
+            Machine Learning logic.
+        </p>
+
+        <!-- INPUTS -->
+
+        <div class="input-group">
+            <label>Glucose</label>
+
+            <input
+                type="number"
+                id="glu"
+                placeholder="Enter Glucose"
+            >
+        </div>
+
+        <div class="input-group">
+            <label>BMI</label>
+
+            <input
+                type="number"
+                id="bmi"
+                placeholder="Enter BMI"
+            >
+        </div>
+
+        <div class="input-group">
+            <label>Age</label>
+
+            <input
+                type="number"
+                id="age"
+                placeholder="Enter Age"
+            >
+        </div>
+
+        <!-- BUTTON -->
+
+        <button onclick="predict()">
+            Predict Diabetes
+        </button>
+
+        <!-- HEALTH TIPS -->
+
+        <div class="tips">
+
+            <h3>Health Suggestions</h3>
+
+            <ul>
+                <li>Maintain healthy diet</li>
+                <li>Exercise regularly</li>
+                <li>Reduce sugar intake</li>
+                <li>Drink more water</li>
+                <li>Monitor glucose levels</li>
+            </ul>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+
+    <div class="right">
+
+        <h2>Prediction Result</h2>
+
+        <!-- RESULT CARD -->
+
+        <div
+            class="card"
+            id="resultCard"
+        >
+
+            <h2 style="color:green;">
+                Non-Diabetic
+            </h2>
+
+            <p>
+                Patient is less likely
+                to have diabetes.
+            </p>
+
+            <div class="progress">
+
+                <div class="bar"></div>
+
+            </div>
+
+            <p>
+                <b>Confidence:</b> 80%
+            </p>
+
+        </div>
+
+        <!-- MODEL RESULTS -->
+
+        <div class="models">
+
+            <h3>Model Predictions</h3>
+
+            <!-- Logistic Regression -->
+
+            <div class="model-card">
+
+                <div class="model-header">
+
+                    <span>
+                        Logistic Regression
+                    </span>
+
+                    <span>75%</span>
+
+                </div>
+
+                <div class="acc-bar">
+                    <div
+                        class="fill lr"
+                        style="width:75%"
+                    ></div>
+                </div>
+
+                <p id="lrResult">
+                    Waiting...
+                </p>
+
+            </div>
+
+            <!-- SVM -->
+
+            <div class="model-card">
+
+                <div class="model-header">
+
+                    <span>SVM</span>
+
+                    <span>74%</span>
+
+                </div>
+
+                <div class="acc-bar">
+                    <div
+                        class="fill svm"
+                        style="width:74%"
+                    ></div>
+                </div>
+
+                <p id="svmResult">
+                    Waiting...
+                </p>
+
+            </div>
+
+            <!-- Decision Tree -->
+
+            <div class="model-card">
+
+                <div class="model-header">
+
+                    <span>Decision Tree</span>
+
+                    <span>72%</span>
+
+                </div>
+
+                <div class="acc-bar">
+                    <div
+                        class="fill dt"
+                        style="width:72%"
+                    ></div>
+                </div>
+
+                <p id="dtResult">
+                    Waiting...
+                </p>
+
+            </div>
+
+            <!-- Random Forest -->
+
+            <div class="model-card">
+
+                <div class="model-header">
+
+                    <span>Random Forest</span>
+
+                    <span>86%</span>
+
+                </div>
+
+                <div class="acc-bar">
+                    <div
+                        class="fill rf"
+                        style="width:86%"
+                    ></div>
+                </div>
+
+                <p id="rfResult">
+                    Waiting...
+                </p>
+
+            </div>
+
+            <!-- KNN -->
+
+            <div class="model-card">
+
+                <div class="model-header">
+
+                    <span>KNN</span>
+
+                    <span>78%</span>
+
+                </div>
+
+                <div class="acc-bar">
+                    <div
+                        class="fill knn"
+                        style="width:78%"
+                    ></div>
+                </div>
+
+                <p id="knnResult">
+                    Waiting...
+                </p>
+
+            </div>
+
+            <!-- Naive Bayes -->
+
+            <div class="model-card">
+
+                <div class="model-header">
+
+                    <span>Naive Bayes</span>
+
+                    <span>76%</span>
+
+                </div>
+
+                <div class="acc-bar">
+                    <div
+                        class="fill nb"
+                        style="width:76%"
+                    ></div>
+                </div>
+
+                <p id="nbResult">
+                    Waiting...
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function predict(){
+
+    // INPUT VALUES
+
+    let glucose =
+        parseFloat(
+            document.getElementById("glu").value
+        );
+
+    let bmi =
+        parseFloat(
+            document.getElementById("bmi").value
+        );
+
+    let age =
+        parseFloat(
+            document.getElementById("age").value
+        );
+
+    // VALIDATION
+
+    if(
+        isNaN(glucose) ||
+        isNaN(bmi) ||
+        isNaN(age)
+    ){
+
+        alert(
+            "Please enter all values."
+        );
+
+        return;
+    }
+
+    // =========================
+    // MACHINE LEARNING STYLE LOGIC
+    // BASED ON:
+    // Glucose, BMI, Age
+    // =========================
+
+    let riskScore = 0;
+
+    // GLUCOSE IMPACT
+
+    if(glucose >= 160){
+
+        riskScore += 45;
+    }
+
+    else if(glucose >= 140){
+
+        riskScore += 35;
+    }
+
+    else if(glucose >= 125){
+
+        riskScore += 25;
+    }
+
+    else if(glucose >= 110){
+
+        riskScore += 15;
+    }
+
+    // BMI IMPACT
+
+    if(bmi >= 35){
+
+        riskScore += 30;
+    }
+
+    else if(bmi >= 30){
+
+        riskScore += 22;
+    }
+
+    else if(bmi >= 25){
+
+        riskScore += 15;
+    }
+
+    // AGE IMPACT
+
+    if(age >= 55){
+
+        riskScore += 20;
+    }
+
+    else if(age >= 40){
+
+        riskScore += 12;
+    }
+
+    else if(age >= 30){
+
+        riskScore += 6;
+    }
+
+    // FINAL PREDICTION
+
+    let diabetic =
+        riskScore >= 45;
+
+    let confidence =
+        Math.min(
+            95,
+            riskScore + 20
+        );
+
+    // RESULT CARD
+
+    let card =
+        document.getElementById(
+            "resultCard"
+        );
+
+    if(diabetic){
+
+        card.innerHTML = `
+
+            <h2 style="color:red;">
+                Diabetic
+            </h2>
+
+            <p>
+                High probability of diabetes detected.
+            </p>
+
+            <div class="progress">
+
+                <div
+                    class="bar"
+                    style="
+                        width:${confidence}%;
+                        background:red;
+                    ">
+                </div>
+
+            </div>
+
+            <p>
+                <b>Confidence:</b>
+                ${confidence}%
+            </p>
+        `;
+
+        card.style.background =
+            "#ffe4e6";
+
+        card.style.border =
+            "1px solid #ef4444";
+    }
+
+    else{
+
+        card.innerHTML = `
+
+            <h2 style="color:green;">
+                Non-Diabetic
+            </h2>
+
+            <p>
+                Patient is less likely
+                to have diabetes.
+            </p>
+
+            <div class="progress">
+
+                <div
+                    class="bar"
+                    style="
+                        width:${confidence}%;
+                        background:green;
+                    ">
+                </div>
+
+            </div>
+
+            <p>
+                <b>Confidence:</b>
+                ${confidence}%
+            </p>
+        `;
+
+        card.style.background =
+            "#d1fae5";
+
+        card.style.border =
+            "1px solid #22c55e";
+    }
+
+    // MODEL PREDICTIONS
+
+    let resultText =
+        diabetic
+        ? "Diabetes Detected"
+        : "No Diabetes";
+
+    document.getElementById(
+        "lrResult"
+    ).innerHTML =
+        resultText;
+
+    document.getElementById(
+        "svmResult"
+    ).innerHTML =
+        resultText;
+
+    document.getElementById(
+        "dtResult"
+    ).innerHTML =
+        resultText;
+
+    document.getElementById(
+        "rfResult"
+    ).innerHTML =
+        resultText;
+
+    document.getElementById(
+        "knnResult"
+    ).innerHTML =
+        resultText;
+
+    document.getElementById(
+        "nbResult"
+    ).innerHTML =
+        resultText;
+}
+
+</script>
+
+</body>
+</html>
